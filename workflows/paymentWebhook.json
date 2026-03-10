@@ -1,0 +1,373 @@
+{
+  "name": "paymentWebhook",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "8406d04b-e10b-4bb9-ae26-d863482e2033",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -48,
+        -64
+      ],
+      "id": "1300f92d-8174-4c08-978a-9bf7c00589ae",
+      "name": "Webhook",
+      "webhookId": "8406d04b-e10b-4bb9-ae26-d863482e2033"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "0XD2tkxzpUi49vHn",
+          "mode": "list",
+          "cachedResultName": "invoices",
+          "cachedResultUrl": "/projects/wjuqjL0OGGsK61mA/datatables/0XD2tkxzpUi49vHn"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone_number",
+              "keyValue": "={{ $json.body.data.customerMobile.split('+')[1] }}"
+            },
+            {
+              "keyName": "invoice_number",
+              "keyValue": "={{ $json.body.data.productDescription.split(\"invoice: \")[1] }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "={{ $json.body.data.status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "phone_number",
+              "displayName": "phone_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "content",
+              "displayName": "content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "total_amount",
+              "displayName": "total_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "payment_link",
+              "displayName": "payment_link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        288,
+        -64
+      ],
+      "id": "408575db-d985-45f7-ac9e-b80e87fab429",
+      "name": "Update row(s)"
+    },
+    {
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Start Typing",
+        "session": "=default",
+        "chatId": "={{ $json.phone_number }}@c.us",
+        "requestOptions": {}
+      },
+      "type": "@devlikeapro/n8n-nodes-waha.WAHA",
+      "typeVersion": 202502,
+      "position": [
+        592,
+        -64
+      ],
+      "id": "bcf3a31c-2e1c-4105-a2de-d1ab5e7d4ff3",
+      "name": "Start Typing",
+      "credentials": {
+        "wahaApi": {
+          "id": "DbADgQZWHVWQlOvR",
+          "name": "WAHA account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": "={{ Math.floor(Math.random() * 3) + 1 }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        816,
+        -64
+      ],
+      "id": "790c6904-72d0-486d-b6c3-1f4aa18ccb7e",
+      "name": "Wait2",
+      "webhookId": "022e733e-513f-4488-8eef-cd21a5859202"
+    },
+    {
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Stop Typing",
+        "session": "=default",
+        "chatId": "={{ $('Update row(s)').item.json.phone_number }}@c.us",
+        "requestOptions": {}
+      },
+      "type": "@devlikeapro/n8n-nodes-waha.WAHA",
+      "typeVersion": 202502,
+      "position": [
+        1040,
+        -64
+      ],
+      "id": "999fde91-67d4-4ae2-a076-e8e75d9235eb",
+      "name": "Stop Typing",
+      "credentials": {
+        "wahaApi": {
+          "id": "DbADgQZWHVWQlOvR",
+          "name": "WAHA account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": "={{ Math.floor(Math.random() * 3) + 1 }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1264,
+        -64
+      ],
+      "id": "3432b8d1-1aae-4729-a797-63dbdeaf193f",
+      "name": "Wait3",
+      "webhookId": "022e733e-513f-4488-8eef-cd21a5859202"
+    },
+    {
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Send Text",
+        "session": "=default",
+        "chatId": "={{ $('Update row(s)').item.json.phone_number }}@c.us",
+        "text": "=Terima kasih telah membayar invoice sebesar Rp {{ $('Webhook').item.json.body.data.amount }} dari {{ $('Webhook').item.json.body.data.productDescription }}",
+        "requestOptions": {}
+      },
+      "type": "@devlikeapro/n8n-nodes-waha.WAHA",
+      "typeVersion": 202502,
+      "position": [
+        1456,
+        -64
+      ],
+      "id": "24ec9603-e2de-4ae9-bfb8-e22dd429f084",
+      "name": "Send Message",
+      "credentials": {
+        "wahaApi": {
+          "id": "DbADgQZWHVWQlOvR",
+          "name": "WAHA account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "5a0e-2001-448a-50a0-8ad8-5076-f819-1c4a-7909.ngrok-free.app",
+            "user-agent": "node-fetch/1.0 (+https://github.com/bitinn/node-fetch)",
+            "content-length": "875",
+            "accept": "*/*",
+            "accept-encoding": "gzip,deflate",
+            "content-type": "application/json",
+            "x-callback-token": "45c5b3c92ed1b6da798fdc59653301ddcd8b792e6e92476be65d88c961a7e08f262f5c87491754ad89e59f092d2994bc2311483fae24ca770fbaf697f90ea661",
+            "x-forwarded-for": "103.150.88.37",
+            "x-forwarded-host": "5a0e-2001-448a-50a0-8ad8-5076-f819-1c4a-7909.ngrok-free.app",
+            "x-forwarded-proto": "https"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "event": "payment.received",
+            "data": {
+              "id": "456cae74-d07b-43de-aa40-440fa8ee65eb",
+              "transactionId": "456cae74-d07b-43de-aa40-440fa8ee65eb",
+              "status": "SUCCESS",
+              "transactionStatus": "created",
+              "createdAt": "2026-03-10T14:17:13.649Z",
+              "updatedAt": "2026-03-10T14:17:47.926Z",
+              "merchantId": "900be7b8-caaf-4782-ba83-83a0626e13db",
+              "merchantName": "ruby",
+              "merchantEmail": "rubythalibengineer@gmail.com",
+              "customerId": "12d3e594-d018-488f-b87a-afad1ee0050f",
+              "customerName": "andi",
+              "customerEmail": "john@doe.com",
+              "customerMobile": "+6281330334716",
+              "amount": 250000,
+              "paymentLinkAmount": 250000,
+              "isAdminFeeBorneByCustomer": null,
+              "isChannelFeeBorneByCustomer": null,
+              "productId": "7e55d57e-6e6b-4607-a674-d0c59b015af5",
+              "productName": "INVOICE",
+              "productDescription": "invoice: INV-0003",
+              "productType": "invoice",
+              "pixelFbp": null,
+              "pixelFbc": null,
+              "qty": 1,
+              "couponUsed": null,
+              "paymentMethod": "QRIS",
+              "nettAmount": 250000
+            }
+          },
+          "webhookUrl": "http://n8n:5678/webhook/8406d04b-e10b-4bb9-ae26-d863482e2033",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Update row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Typing": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "Stop Typing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stop Typing": {
+      "main": [
+        [
+          {
+            "node": "Wait3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait3": {
+      "main": [
+        [
+          {
+            "node": "Send Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row(s)": {
+      "main": [
+        [
+          {
+            "node": "Start Typing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "29a000c2-0a16-45ae-9585-6c703a376eef",
+  "meta": {
+    "instanceId": "be017e59a98b4da278b7ce033e78d6075339ae73cd7675150e06fcd309bd076d"
+  },
+  "id": "eXpbUdGstBtO7UnD",
+  "tags": []
+}

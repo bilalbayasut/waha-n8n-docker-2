@@ -1,0 +1,265 @@
+{
+  "name": "generateInvoice",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "invoice_number",
+              "type": "any"
+            },
+            {
+              "name": "customer_name"
+            },
+            {
+              "name": "phone_number",
+              "type": "number"
+            },
+            {
+              "name": "total_amount",
+              "type": "number"
+            },
+            {
+              "name": "output_items_parseJson",
+              "type": "any"
+            },
+            {
+              "name": "waha",
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "id": "c055762a-8fe7-4141-a639-df2372f30060",
+      "typeVersion": 1.1,
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        208,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "options": {},
+        "name": "={{ $json.customer_name }}",
+        "email": "john@doe.com",
+        "mobile": "=+{{ $json.phone_number }}",
+        "redirectUrl": "https://web.mayar.club",
+        "description": "=invoice: {{ $json.invoice_number }}",
+        "expiredAt": "={{ $json.expired_at }}",
+        "items": {
+          "item": [
+            {
+              "rate": "={{ $json.total_amount }}",
+              "description": "=Item description {{ $json.items_string }}"
+            }
+          ]
+        }
+      },
+      "type": "@mayarid/n8n-nodes-mayar.mayar",
+      "typeVersion": 1,
+      "position": [
+        656,
+        352
+      ],
+      "id": "c5723ffd-d5e2-4169-ba43-4e57b7d8dcd8",
+      "name": "Create Invoice",
+      "credentials": {
+        "mayarApi": {
+          "id": "adjrVQvYyi7VyWS4",
+          "name": "Mayar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\n\n// Parse items safely\nlet rawItems = [];\ntry {\n  rawItems = JSON.parse(data.output_items_parseJson || \"[]\");\n} catch (e) {\n  rawItems = [];\n}\n\n// Normalize items to consistent keys: name/price/quantity\nconst items = rawItems\n  .map((it) => {\n    const name = (it.product ?? it.product_name ?? it.name ?? it.item_name ?? \"\")\n      .toString()\n      .trim();\n\n    const quantity = Number(it.quantity ?? 0);\n    const price = Number(it.price ?? 0);\n\n    return { name, quantity, price };\n  })\n  // Drop bad rows (empty name or zero quantity)\n  .filter((it) => it.name && it.quantity > 0);\n\nlet subtotal = 0;\n\nconst rowsHtml = items\n  .map((it, i) => {\n    const line = it.price * it.quantity;\n    subtotal += line;\n\n    return `\n      <tr>\n        <td>${i + 1}</td>\n        <td>${it.name}</td>\n        <td style=\"text-align:right;\">Rp ${it.price.toLocaleString(\"id-ID\")}</td>\n        <td style=\"text-align:right;\">${it.quantity}</td>\n        <td style=\"text-align:right;\">Rp ${line.toLocaleString(\"id-ID\")}</td>\n      </tr>\n    `;\n  })\n  .join(\"\");\n\n// Ensure total is numeric (fallback to subtotal if missing)\nconst totalAmount = Number(data.total_amount ?? 0) || subtotal;\n\n// ✅ One-line items string with subtotal & total\nconst items_string =\n  items\n    .map((it) => `${it.name} x${it.quantity} @ Rp ${it.price.toLocaleString(\"id-ID\")}`)\n    .join(\", \") +\n  ` | Subtotal: Rp ${subtotal.toLocaleString(\"id-ID\")}` +\n  ` | Total: Rp ${totalAmount.toLocaleString(\"id-ID\")}`;\n\n// Expired at +1 day (ISO)\nconst expiredAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();\n\n// OPTIONAL but useful for Mayar \"Items\" field if it needs structured items\nconst mayar_items = items.map((it) => ({\n  name: it.name,\n  quantity: it.quantity,\n  price: it.price,\n}));\n\nreturn [\n  {\n    json: {\n      invoice_number: data.invoice_number || `INV-${new Date().toISOString().slice(0, 10).replace(/-/g, \"\")}`,\n      customer_name: (data.customer_name ?? \"\").toString(),\n      phone_number: (data.phone_number ?? \"\").toString(),\n      rowsHtml,\n      subtotal,\n      total_amount: totalAmount,\n      invoice_date: new Date().toLocaleDateString(\"id-ID\"),\n      items_string,\n      expired_at: expiredAt,\n      mayar_items, // <-- map this into Mayar node \"Items\" if required\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        352
+      ],
+      "id": "07cd1147-a7a1-43fc-82df-41d6f8851c1f",
+      "name": "prepare data"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "0XD2tkxzpUi49vHn",
+          "mode": "list",
+          "cachedResultName": "invoices",
+          "cachedResultUrl": "/projects/wjuqjL0OGGsK61mA/datatables/0XD2tkxzpUi49vHn"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "phone_number": "={{ $('prepare data').item.json.phone_number }}",
+            "name": "={{ $('prepare data').item.json.customer_name }}",
+            "content": "={{ $('When Executed by Another Workflow').item.json.output_items_parseJson }}",
+            "total_amount": "={{ $('When Executed by Another Workflow').item.json.total_amount }}",
+            "status": "PENDING",
+            "payment_link": "={{ $json.data.link }}",
+            "invoice_number": "={{ $('prepare data').item.json.invoice_number }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "phone_number",
+              "displayName": "phone_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "content",
+              "displayName": "content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "total_amount",
+              "displayName": "total_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "payment_link",
+              "displayName": "payment_link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        352
+      ],
+      "id": "4fdd1582-6063-4d11-8924-9825a8a8cc9d",
+      "name": "Insert row"
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "invoice_number": "INV-23052024-001",
+          "customer_name": "Thufail super ganteng",
+          "phone_number": 6281330334716,
+          "total_amount": 585000,
+          "output_items_parseJson": "[{\"product_name\":\"Kurma Tunisia Tangkai (Deglet Noor)\",\"quantity\":1,\"price\":85000},{\"product_name\":\"Kurma Ajwa Aliyah (Premium)\",\"quantity\":2,\"price\":250000}]"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "prepare data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Invoice": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "prepare data": {
+      "main": [
+        [
+          {
+            "node": "Create Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "0d6dfc9d-cdb3-4e64-a306-4f7f4da4c4ad",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "be017e59a98b4da278b7ce033e78d6075339ae73cd7675150e06fcd309bd076d"
+  },
+  "id": "By1SWZvMwHEkArVf",
+  "tags": []
+}
